@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GradScope</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/features/incident-workspace.css">
+  <link rel="stylesheet" href="/features/runs/runs.css">
+  <link rel="stylesheet" href="/features/overview/overview.css">
+  <link rel="stylesheet" href="/features/timeline/timeline.css">
+  <link rel="stylesheet" href="/features/comparisons/comparisons.css">
+  <link rel="stylesheet" href="/features/leaderboards/leaderboards.css">
+  <link rel="stylesheet" href="/features/issues/issues.css">
+  <link rel="stylesheet" href="/features/authentication/authentication.css">
+  <link rel="stylesheet" href="/features/admin/admin.css">
+  <link rel="stylesheet" href="/features/datasets/datasets.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><span class="eyebrow">ML TRAINING OBSERVABILITY</span><h1>GradScope Dashboard</h1></div>
+    <div class="auth-box"><label class="sr-only" for="api-key">API key</label><input id="api-key" type="password" placeholder="API key (optional)" autocomplete="off"><button id="save-key" type="button">Connect</button><button id="clear-key" type="button" class="secondary">Clear</button><span id="auth-state" role="status" aria-live="polite">Local mode</span></div>
+  </header>
+  <main>
+    <section class="toolbar"><div><label for="run-select">Run</label><select id="run-select" aria-label="Select a training run"><option>Loading runs...</option></select></div><button id="refresh-runs" type="button">Refresh</button><span id="page-state" role="status" aria-live="polite"></span></section>
+    <nav class="tabs" aria-label="Run views"><button type="button" class="tab active" data-view="overview">Overview</button><button type="button" class="tab" data-view="incidents">Incidents</button><button type="button" class="tab" data-view="timeline">Timeline</button><button type="button" class="tab" data-view="comparison">Compare</button><button type="button" class="tab" data-view="leaderboards">Leaderboards</button><button type="button" class="tab" data-view="issues">Issues</button><button type="button" class="tab" data-view="datasets">Datasets</button><button type="button" class="tab" data-view="admin">Admin &amp; Security</button></nav>
+
+    <section id="overview" class="view active">
+      <div class="cards"><article class="card"><span>Status</span><strong id="run-status">—</strong></article><article class="card"><span>Last step</span><strong id="last-step">—</strong></article><article class="card"><span>Alerts</span><strong id="alert-count">—</strong></article><article class="card"><span>Overhead</span><strong id="overhead">—</strong></article></div>
+      <div class="grid two"><article class="panel"><h2>Diagnostics</h2><div id="diagnostics" class="content muted">Select a run.</div></article><article class="panel"><h2>Performance</h2><div id="performance" class="content muted">Select a run.</div></article></div>
+      <div class="grid two"><article class="panel"><h2>Failure context</h2><pre id="failure-context" class="code muted">No failure context.</pre></article><article class="panel"><h2>Recent alerts</h2><div id="alerts" class="content muted">No alerts.</div></article></div>
+    </section>
+
+    <section id="incidents" class="view"><div class="panel incident-workspace"><div class="panel-head"><div><h2>Incident workspace</h2><span class="meta">Diagnose, act, and validate the selected run.</span></div><button id="refresh-incident" type="button" class="secondary">Refresh</button></div><div class="cards compact"><article class="card"><span>Health</span><strong id="incident-health">—</strong></article><article class="card"><span>Confidence</span><strong id="incident-confidence">—</strong></article><article class="card"><span>Root cause</span><strong id="incident-cause">—</strong></article></div><div class="incident-conclusion" id="incident-conclusion">Select a run to load evidence.</div><div class="grid two"><div><h3>Recommended actions</h3><div id="incident-actions" class="content muted">Select a run.</div></div><div><h3>Intervention history</h3><div id="incident-interventions" class="content muted">Select a run.</div></div></div><div class="panel incident-timeline-panel"><div class="panel-head"><h3>Incident timeline</h3><div class="inline"><label class="sr-only" for="incident-focus-step">Focus step</label><input id="incident-focus-step" type="number" min="0" placeholder="Focus step"><button id="refresh-incident-timeline" type="button" class="secondary">Load</button></div></div><div id="incident-timeline-list" class="timeline muted">Select a run.</div></div></div></section>
+
+    <section id="timeline" class="view"><article class="panel"><div class="panel-head"><h2>Event timeline</h2><button id="refresh-timeline" type="button" class="secondary">Refresh</button></div><div id="timeline-list" class="timeline muted" aria-live="polite">Select a run.</div></article></section>
+    <section id="comparison" class="view"><article class="panel"><h2>Compare runs</h2><div class="inline"><input id="compare-run" placeholder="Second run ID"><button id="compare-button">Compare</button></div><pre id="comparison-result" class="code muted">Enter a second run ID.</pre></article></section>
+    <section id="leaderboards" class="view"><article class="panel"><div class="panel-head"><h2>Experiment leaderboards</h2><button id="refresh-leaderboards" class="secondary">Refresh</button></div><div id="leaderboard-list" class="content muted">Loading…</div></article></section>
+    <section id="issues" class="view"><article class="panel"><div class="panel-head"><h2>Issue groups</h2><button id="refresh-issues" class="secondary">Refresh</button></div><div id="issue-list" class="content muted">Loading…</div></article></section>
+    <section id="datasets" class="view"><article class="panel dataset-panel"><div class="panel-head"><div><h2>Dataset history</h2><span class="meta">Immutable commits, quality changes, and affected runs.</span></div><button id="dataset-load" type="button" class="secondary">Load</button></div><div class="dataset-controls"><input id="dataset-org" placeholder="Organization ID"><input id="dataset-project" placeholder="Project ID"><input id="dataset-id" placeholder="Dataset ID"><input id="dataset-commit-a" placeholder="Commit A"><input id="dataset-commit-b" placeholder="Commit B"><button id="dataset-diff" type="button">Compare commits</button></div><div id="dataset-list" class="content muted">Enter an organization, project, and dataset.</div><pre id="dataset-diff-result" class="code muted">No diff loaded.</pre></article></section>
+  </main>
+  <script src="/app.js" defer></script>
+  <section id="admin" class="view"><div class="panel-head"><div><h2>Enterprise security center</h2><span id="admin-status" class="meta">Global administrators only.</span></div><button id="refresh-admin" type="button" class="secondary">Refresh</button></div><div class="admin-grid"><article class="panel"><h2>Audit log</h2><div id="admin-audit" class="content muted">Open this tab to load.</div></article><article class="panel"><h2>API-key inventory</h2><div id="admin-keys" class="content muted">Open this tab to load.</div></article><article class="panel"><h2>Service accounts</h2><div id="admin-services" class="content muted">Open this tab to load.</div></article></div><article class="panel"><h2>Organization policy</h2><div class="policy-form"><div><label for="policy-org">Organization ID</label><input id="policy-org" placeholder="org_…"></div><div><label for="retention-days">Retention days</label><input id="retention-days" type="number" min="1" max="3650" value="365"></div><div><label for="encryption-mode">Encryption mode</label><select id="encryption-mode"><option value="managed">Managed</option><option value="customer_managed">Customer managed</option><option value="disabled">Disabled</option></select></div><div><label for="allowed-ips">Allowed IPs/CIDRs</label><input id="allowed-ips" placeholder="203.0.113.0/24"></div><button id="save-policy" type="button">Save policy</button></div></article></section>
+  <script type="module" src="/features/incident-workspace.js"></script>
+  <script type="module" src="/features/admin/admin.js"></script>
+</body>
+</html>

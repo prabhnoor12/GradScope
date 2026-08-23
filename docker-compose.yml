@@ -1,0 +1,58 @@
+services:
+  gradscope:
+    build: .
+    image: gradscope:local
+    ports:
+      - "8000:8000"
+    environment:
+      GRADSCOPE_ADMIN_API_KEY: ${GRADSCOPE_ADMIN_API_KEY:?Set GRADSCOPE_ADMIN_API_KEY in the environment}
+      GRADSCOPE_DB_BACKEND: postgres
+      GRADSCOPE_POSTGRES_DSN: postgresql://${POSTGRES_USER:-gradscope}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-gradscope}
+      GRADSCOPE_REDIS_URL: redis://redis:6379/0
+      GRADSCOPE_RATE_LIMIT_BACKEND: redis
+      GRADSCOPE_REQUIRE_AUTH: "true"
+      GRADSCOPE_API_RATE_LIMIT: ${GRADSCOPE_API_RATE_LIMIT:-600}
+    volumes:
+      - gradscope-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gradscope}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-gradscope}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  gradscope-data:
+  postgres-data:
+  redis-data:

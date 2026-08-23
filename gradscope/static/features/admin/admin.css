@@ -1,0 +1,1 @@
+.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}.admin-grid .panel{min-height:180px}.policy-form{display:grid;grid-template-columns:1fr 1fr 1fr 2fr auto;gap:10px;align-items:end}@media(max-width:800px){.admin-grid,.policy-form{grid-template-columns:1fr}}

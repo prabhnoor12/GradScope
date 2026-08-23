@@ -1,0 +1,19 @@
+image:
+  repository: gradscope
+  tag: latest
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 8000
+postgres:
+  dsn: ""
+redis:
+  url: ""
+auth:
+  adminApiKeySecret: gradscope-admin
+  adminApiKeyKey: api-key
+resources: {}
+ingress:
+  enabled: false
+  className: ""
+  host: gradscope.example.com

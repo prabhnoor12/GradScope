@@ -1,0 +1,5 @@
+export const $ = (id) => document.getElementById(id);
+export function clear(node) { if (typeof node === "string") node = $(node); if (node) node.replaceChildren(); return node; }
+export function text(node, value) { if (typeof node === "string") node = $(node); if (node) node.textContent = value == null ? "—" : String(value); }
+export function message(node, value, error = false) { node = typeof node === "string" ? $(node) : node; if (!node) return; clear(node); const item = document.createElement("div"); item.textContent = value; node.className = `content ${error ? "danger" : "muted"}`; node.appendChild(item); }
+export function row(label, detail) { const node = document.createElement("div"); node.className = "row"; const main = document.createElement("span"); const title = document.createElement("b"); title.textContent = label; main.appendChild(title); if (detail) { main.appendChild(document.createElement("br")); const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = detail; main.appendChild(meta); } node.appendChild(main); return node; }

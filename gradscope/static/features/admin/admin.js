@@ -1,0 +1,11 @@
+import { api } from "../../js/api.js";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const state = { audit: [], keys: [], services: [] };
+function render() {
+  document.getElementById("admin-audit").innerHTML = state.audit.length ? state.audit.map(e => `<div class="row"><span><b>${esc(e.action)}</b><br><small>${esc(e.actor_id)} · ${esc(e.resource_type || "")}</small></span><span>${new Date((e.created_at || 0) * 1000).toLocaleString()}</span></div>`).join("") : "No audit events.";
+  document.getElementById("admin-keys").innerHTML = state.keys.map(k => `<div class="row"><span>${esc(k.name)} <span class="pill">${esc(k.key_type)}</span><br><small>${esc(k.key_id)}</small></span><span>${k.revoked_at ? "revoked" : "active"}</span></div>`).join("") || "No API keys.";
+  document.getElementById("admin-services").innerHTML = state.services.map(s => `<div class="row"><span>${esc(s.name)}<br><small>${esc(s.service_id)}</small></span><span>${s.revoked_at ? "revoked" : "active"}</span></div>`).join("") || "No service accounts.";
+}
+async function load() { const status = document.getElementById("admin-status"); status.textContent = "Loading security inventory…"; try { [state.audit,state.keys,state.services] = await Promise.all([api.get("/admin/security/audit?limit=100"),api.get("/admin/security/api-keys"),api.get("/admin/security/service-accounts")]); render(); status.textContent = "Security inventory loaded."; } catch (e) { status.textContent = e.message; } }
+export function init() { document.getElementById("refresh-admin")?.addEventListener("click", load); document.getElementById("save-policy")?.addEventListener("click", async () => { const org=document.getElementById("policy-org").value.trim(); if(!org)return; try { await api.put(`/admin/security/policies/${encodeURIComponent(org)}`,{retention_days:Number(document.getElementById("retention-days").value),encryption_mode:document.getElementById("encryption-mode").value,allowed_ips:document.getElementById("allowed-ips").value.split(",").map(x=>x.trim()).filter(Boolean)}); document.getElementById("admin-status").textContent="Security policy saved."; } catch(e){document.getElementById("admin-status").textContent=e.message;} }); window.addEventListener("gradscope:view-admin",load); }
+init();

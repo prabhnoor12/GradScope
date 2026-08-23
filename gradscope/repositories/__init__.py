@@ -1,0 +1,5 @@
+"""Storage repository boundaries used by application services."""
+
+from .factory import get_identity_repository, get_issue_repository, get_run_repository, get_tenant_repository, get_telemetry_repository, get_analytics_repository, get_security_repository, get_incident_workflow_repository, get_integration_repository, get_incident_repository, get_security_domain_repository, get_audit_repository, get_telemetry_domain_repository, get_organization_repository, get_identity_domain_repository, get_intervention_repository, get_event_repository, get_dataset_repository
+
+__all__ = ["get_run_repository", "get_identity_repository", "get_tenant_repository", "get_telemetry_repository", "get_issue_repository", "get_analytics_repository", "get_security_repository", "get_incident_workflow_repository", "get_integration_repository", "get_incident_repository", "get_security_domain_repository", "get_audit_repository", "get_telemetry_domain_repository", "get_organization_repository", "get_identity_domain_repository", "get_intervention_repository", "get_event_repository", "get_dataset_repository"]

@@ -1,0 +1,12 @@
+.git
+.env
+.pytest_cache
+__pycache__
+*.pyc
+venv
+build
+dist
+gradscope.egg-info
+notebooks
+tests
+.gradscope

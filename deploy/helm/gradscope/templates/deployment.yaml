@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "gradscope.fullname" . }}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: gradscope }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: gradscope }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: gradscope
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{ name: http, containerPort: 8000 }]
+          env:
+            - { name: GRADSCOPE_REQUIRE_AUTH, value: "true" }
+            - { name: GRADSCOPE_DB_BACKEND, value: postgres }
+            - { name: GRADSCOPE_POSTGRES_DSN, value: {{ required "Set .Values.postgres.dsn" .Values.postgres.dsn | quote }} }
+            - { name: GRADSCOPE_RATE_LIMIT_BACKEND, value: redis }
+            - { name: GRADSCOPE_REDIS_URL, value: {{ required "Set .Values.redis.url" .Values.redis.url | quote }} }
+            - name: GRADSCOPE_ADMIN_API_KEY
+              valueFrom: { secretKeyRef: { name: {{ .Values.auth.adminApiKeySecret }}, key: {{ .Values.auth.adminApiKeyKey }} } }
+          readinessProbe: { httpGet: { path: /readyz, port: http }, initialDelaySeconds: 5, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20 }
+          resources: {{ toYaml .Values.resources | nindent 12 }}

@@ -1,0 +1,11 @@
+.incident-workspace { margin-top: 14px; }
+.incident-workspace .compact { grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
+.incident-workspace .compact .card { padding: 12px; }
+.incident-workspace .compact .card strong { font-size: 18px; }
+.incident-action { align-items: center; }
+.incident-action button { flex: 0 0 auto; }
+.incident-conclusion { border-left: 3px solid var(--accent); background: #121a20; padding: 12px; margin: 10px 0 16px; border-radius: 0 6px 6px 0; }
+.incident-timeline-panel { margin-top: 16px; padding: 12px; }
+.incident-timeline-panel h3 { margin: 0; }
+.incident-timeline-panel input { width: 130px; }
+@media (max-width: 760px) { .incident-workspace .compact { grid-template-columns: 1fr; } }
